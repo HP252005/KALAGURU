@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <!-- Background Deep Indigo Ground -->
+  <rect width="600" height="600" fill="#0F172A"/>
+  <rect x="20" y="20" width="560" height="560" fill="none" stroke="#DB2777" stroke-width="8"/>
+  <rect x="32" y="32" width="536" height="536" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="10,6"/>
+
+  <!-- Banjara Lambani Geometric Mandala -->
+  <!-- Outer Cross-Stitch Diamonds (Cowrie border) -->
+  <g fill="#EA580C" stroke="#F8FAFC" stroke-width="2">
+    <polygon points="300,50 315,70 300,90 285,70"/>
+    <polygon points="300,510 315,530 300,550 285,530"/>
+    <polygon points="50,300 70,315 90,300 70,285"/>
+    <polygon points="510,300 530,315 550,300 530,285"/>
+  </g>
+
+  <!-- Large Outer Triangles -->
+  <polygon points="300,90 240,190 360,190" fill="#FACC15" stroke="#FFFFFF" stroke-width="4"/>
+  <polygon points="300,510 240,410 360,410" fill="#FACC15" stroke="#FFFFFF" stroke-width="4"/>
+  <polygon points="90,300 190,240 190,360" fill="#0D9488" stroke="#FFFFFF" stroke-width="4"/>
+  <polygon points="510,300 410,240 410,360" fill="#0D9488" stroke="#FFFFFF" stroke-width="4"/>
+
+  <!-- Diagonal Triangles -->
+  <polygon points="150,150 180,240 240,180" fill="#DB2777" stroke="#FFFFFF" stroke-width="4"/>
+  <polygon points="450,150 420,240 360,180" fill="#DB2777" stroke="#FFFFFF" stroke-width="4"/>
+  <polygon points="150,450 180,360 240,420" fill="#DB2777" stroke="#FFFFFF" stroke-width="4"/>
+  <polygon points="450,450 420,360 360,420" fill="#DB2777" stroke="#FFFFFF" stroke-width="4"/>
+
+  <!-- Central Concentric Mirror (Aina) Medallion -->
+  <circle cx="300" cy="300" r="80" fill="#1E293B" stroke="#DB2777" stroke-width="6"/>
+  <circle cx="300" cy="300" r="65" fill="#E2E8F0" stroke="#FACC15" stroke-width="4"/>
+  <circle cx="300" cy="300" r="50" fill="#F8FAFC" stroke="#0D9488" stroke-width="3"/>
+  <circle cx="280" cy="280" r="10" fill="#FFFFFF"/>
+
+  <text x="300" y="580" font-family="'Cinzel Decorative', serif, Arial" font-size="18" font-weight="bold" fill="#FACC15" text-anchor="middle" letter-spacing="2">YAVATMAL • BANJARA ART</text>
+</svg>
