@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kala Guru - Project Architecture & Technical Documentation</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            terracotta: {
+              DEFAULT: '#B83A24',
+              dark: '#8F2714',
+              light: '#F8E9E6'
+            },
+            ochre: {
+              DEFAULT: '#E5A93B',
+              dark: '#B45309',
+              light: '#FEF3C7'
+            },
+            forestGreen: {
+              DEFAULT: '#15803D',
+              dark: '#14532D'
+            },
+            parchment: {
+              DEFAULT: '#FAF7F2',
+              dark: '#EFE8DC'
+            }
+          },
+          fontFamily: {
+            display: ['"Cinzel Decorative"', 'Georgia', 'serif'],
+            sans: ['Poppins', 'system-ui', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Mermaid.js for interactive diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      themeVariables: {
+        primaryColor: '#FAF7F2',
+        primaryTextColor: '#1C1917',
+        primaryBorderColor: '#B83A24',
+        lineColor: '#B45309',
+        secondaryColor: '#FEF3C7',
+        tertiaryColor: '#FFFFFF'
+      },
+      flowchart: { curve: 'basis' }
+    });
+  </script>
+
+  <style>
+    .print-only { display: none; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; color: black !important; }
+      .shadow-sm, .shadow-md, .shadow-xl { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#FAF7F2] text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-900 min-h-screen flex flex-col">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-stone-900/95 backdrop-blur-md text-white border-b-2 border-amber-600 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 to-amber-300 text-stone-950 font-bold flex items-center justify-center font-display border border-amber-200 shadow hover:scale-105 transition-transform" title="Back to Kala Guru App">
+          K
+        </a>
+        <div>
+          <h1 class="text-xl font-bold font-display text-amber-300 tracking-wide">Kala Guru</h1>
+          <p class="text-xs text-amber-100/80">System Architecture &amp; Technical Reference Manual</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs font-semibold no-print">
+        <a href="#architecture" class="hidden sm:inline px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-700">Architecture</a>
+        <a href="#diagrams" class="hidden sm:inline px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-700">Diagrams</a>
+        <a href="#tech-stack" class="hidden md:inline px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-700">Technologies</a>
+        <a href="#structure" class="hidden md:inline px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-700">File Structure</a>
+        <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white shadow flex items-center gap-1.5">
+          <span>🖨️</span>
+          <span>Print / Save PDF</span>
+        </button>
+        <a href="index.html" class="px-3.5 py-1.5 rounded-lg bg-forestGreen hover:bg-forestGreen-dark text-white shadow flex items-center gap-1.5">
+          <span>🎨</span>
+          <span>Launch App</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Documentation Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16 flex-1">
+
+    <!-- Hero / Executive Overview -->
+    <section class="bg-white rounded-3xl border-2 border-stone-200 p-8 sm:p-12 shadow-sm relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-64 h-64 bg-amber-100 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+      <div class="max-w-3xl space-y-4 relative z-10">
+        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
+          Executive Technical Documentation
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold font-display text-stone-900 leading-tight">
+          Kala Guru System Architecture &amp; Engineering Blueprint
+        </h2>
+        <p class="text-stone-600 leading-relaxed text-sm sm:text-base">
+          <strong>Kala Guru</strong> is a zero-build, responsive educational technology platform dedicated to preserving, celebrating, and teaching the traditional folk arts of the <strong>Vidarbha region of Maharashtra, India</strong>. The platform integrates interactive step-by-step vector breakdowns, a buttery-smooth HTML5 drawing canvas, physical paper recognition via external USB webcams, real-time Vision AI guidance, multilingual companion narration (English, Hindi, Marathi), and gamified progress tracking through a digital <em>Kala Passport</em>.
+        </p>
+
+        <!-- Quick Spec Highlights -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+          <div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 text-center">
+            <span class="block text-2xl font-bold text-amber-900">7</span>
+            <span class="text-xs text-amber-700 font-medium">Vidarbha Folk Arts</span>
+          </div>
+          <div class="bg-stone-50 p-3 rounded-xl border border-stone-200 text-center">
+            <span class="block text-2xl font-bold text-stone-900">Dual</span>
+            <span class="text-xs text-stone-600 font-medium">Digital &amp; Paper Modes</span>
+          </div>
+          <div class="bg-red-50 p-3 rounded-xl border border-red-200 text-center">
+            <span class="block text-2xl font-bold text-terracotta">Vision AI</span>
+            <span class="text-xs text-red-700 font-medium">Gemini + Heuristics</span>
+          </div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+            <span class="block text-2xl font-bold text-forestGreen">0 Setup</span>
+            <span class="text-xs text-emerald-700 font-medium">Vanilla JS &amp; Localhost</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ARCHITECTURE OVERVIEW & DIAGRAMS -->
+    <section id="architecture" class="space-y-8">
+      <div class="border-b border-stone-200 pb-4">
+        <h3 class="text-2xl font-bold font-display text-stone-900 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center text-sm font-sans font-bold">1</span>
+          System Architecture Overview
+        </h3>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">
+          A high-level view of how presentation, logic, input hardware, and artificial intelligence communicate.
+        </p>
+      </div>
+
+      <!-- Diagram 1: High Level Architecture -->
+      <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-base font-bold text-stone-900 flex items-center gap-2">
+            <span>📐</span> Diagram 1: High-Level Layered Architecture
+          </h4>
+          <span class="text-xs text-stone-500 font-mono">Client-Centric • Zero-Build</span>
+        </div>
+        
+        <div class="mermaid bg-amber-50/30 p-4 rounded-xl border border-amber-200 overflow-x-auto text-center">
+flowchart TD
+  subgraph PresentationLayer["1. Presentation &amp; Interaction Layer (HTML5 + Tailwind CSS)"]
+    UI_Home["Home Page &amp; Vidarbha Dropdown"]
+    UI_City["City Cultural Showcase &amp; Storyteller"]
+    UI_Learn["Step-by-Step Drawing Player (5 Stages)"]
+    UI_Studio["Practice Studio (Digital Canvas / Webcam Viewport)"]
+    UI_Passport["Kala Passport Modal &amp; Badge Gallery"]
+  end
+
+  subgraph LogicLayer["2. Client Orchestration &amp; Controller Layer (Vanilla ES6 JavaScript)"]
+    AppRouter["Single-Page Router &amp; State Manager (app.js)"]
+    ArtDatabase["Centralized Folk Art Repository (arts.js)"]
+    CanvasEngine["HTML5 Canvas 2D Engine &amp; Smooth Splines (canvas.js)"]
+    WebcamController["WebRTC Camera &amp; Live Scanner Manager (app.js)"]
+    SpeechSynth["Web Speech Multilingual Companion (ai.js)"]
+  end
+
+  subgraph IntelligenceLayer["3. Vision AI &amp; Feedback Engine (ai.js)"]
+    VisionDispatcher["Analysis Dispatcher (Live Auto &amp; Manual Check)"]
+    GeminiAPI["Cloud: Google Gemini 1.5 Flash Vision API"]
+    HeuristicEngine["Offline: Built-in Art-Specific Rule &amp; Color Heuristics"]
+    CritiqueFormatter["Structured Feedback Parser (Score, Right, Wrong, Next)"]
+  end
+
+  subgraph StorageAndHost["4. Storage &amp; Hosting Runtime"]
+    LocalStorage[("Browser LocalStorage: Passport Stamps &amp; History")]
+    LocalhostHost["Localhost Runtime (server.ps1 / server.js / static)"]
+  end
+
+  PresentationLayer --> LogicLayer
+  LogicLayer --> IntelligenceLayer
+  LogicLayer <--> StorageAndHost
+  IntelligenceLayer --> CritiqueFormatter
+  CritiqueFormatter --> PresentationLayer
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl text-xs sm:text-sm text-stone-700 leading-relaxed border border-stone-200">
+          <strong>How it works in simple words:</strong> The entire application operates directly inside the user's browser. When the user interacts with the user interface, the JavaScript layer controls the drawing canvas, reads art data from <code>arts.js</code>, and triggers camera streams. Drawing snapshots are routed either to Google's Gemini Vision API (if online) or to the built-in offline heuristic evaluator, returning a formatted critique card with actionable corrections.
+        </div>
+      </div>
+
+      <!-- Diagram 2: User Learning Journey Flowchart -->
+      <div id="diagrams" class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-base font-bold text-stone-900 flex items-center gap-2">
+            <span>🔄</span> Diagram 2: Complete User Learning Journey
+          </h4>
+          <span class="text-xs text-stone-500 font-mono">End-to-End Workflow</span>
+        </div>
+
+        <div class="mermaid bg-amber-50/30 p-4 rounded-xl border border-amber-200 overflow-x-auto text-center">
+flowchart LR
+  Start([User Enters Kala Guru]) --> SelectCity[Select 1 of 7 Vidarbha Cities]
+  SelectCity --> ReadArt[Explore Origin, Folklore &amp; Community History]
+  ReadArt --> AskDecision{Do you want to learn this painting?}
+  AskDecision -- "Not Now" --> SelectCity
+  AskDecision -- "Yes, Teach Me" --> StepProgression[Step-by-Step Drawing Studio]
+  
+  StepProgression --> Watch5Stages[Observe 5 Progressive Vector Stages]
+  Watch5Stages --> ListenStory[Hear Audio Folk Story in EN / HI / MR]
+  ListenStory --> ChooseMode{Select Practice Mode}
+
+  ChooseMode -- Mode A --> CanvasMode[Digital HTML5 Canvas Studio]
+  ChooseMode -- Mode B --> WebcamMode[Real Paper Drawing with External Webcam]
+
+  CanvasMode --> DrawInput[User Draws with Mouse / Stylus]
+  WebcamMode --> PaperInput[User Draws with Physical Pen on Paper]
+
+  DrawInput --> AIReview[Live AI Vision Critique Loop]
+  PaperInput --> AIReview
+
+  AIReview --> ActionableFeedback[Accuracy Score + 'This is wrong -> Do it like this']
+  ActionableFeedback --> CheckComplete{Artwork Complete?}
+  CheckComplete -- No --> Continue[Refine Strokes Based on Next Step Suggestion]
+  Continue --> AIReview
+  CheckComplete -- Yes --> FinalCertificate[Final Evaluation &amp; Download Certificate PNG]
+  FinalCertificate --> AwardStamp[Kala Passport Stamp &amp; Badge Awarded]
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl text-xs sm:text-sm text-stone-700 leading-relaxed border border-stone-200">
+          <strong>How it works in simple words:</strong> A student discovers an art form, observes its 5 developmental stages, chooses whether to paint digitally on screen or draw on physical paper under a webcam, receives real-time guidance from the AI tutor, and is rewarded with collectible cultural passport stamps and certificates.
+        </div>
+      </div>
+
+      <!-- Diagram 3: Dual Practice Studio Pipeline -->
+      <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-base font-bold text-stone-900 flex items-center gap-2">
+            <span>⚖️</span> Diagram 3: Dual Input Pipeline — Digital Canvas vs. Paper Webcam
+          </h4>
+          <span class="text-xs text-stone-500 font-mono">Multi-Modal Input Processing</span>
+        </div>
+
+        <div class="mermaid bg-amber-50/30 p-4 rounded-xl border border-amber-200 overflow-x-auto text-center">
+flowchart TD
+  subgraph InputModality["User Input Medium"]
+    A1["Mode A: Screen Input (Stylus, Touch, Mouse)"]
+    B1["Mode B: Physical Desk (Pencil, Marker on White Paper)"]
+  end
+
+  subgraph ProcessingPipeline["Signal &amp; Image Capture Processing"]
+    A2["Pointer Event Listener (canvas.js)"]
+    A3["Dynamic DPI Coordinate Normalization"]
+    A4["Midpoint Quadratic Bézier Spline Interpolation"]
+    A5["Live Canvas Export: canvas.toDataURL('image/jpeg', 0.85)"]
+
+    B2["External USB / Integrated Camera Feed (WebRTC)"]
+    B3["Gold Visual Framing Brackets Alignment Check"]
+    B4["Hidden High-Res Processing Canvas Render (640x480)"]
+    B5["Offscreen Frame Export: tempCanvas.toDataURL('image/jpeg', 0.85)"]
+  end
+
+  subgraph UnifiedAnalysis["Unified AI Evaluation Gateway (ai.js)"]
+    TargetArt["Target Art Model: Nagpur Chitari, Chandrapur Gond, etc."]
+    Debounce["Auto-Debounce: 3.5s Idle Detector OR Instant Scan Button"]
+    PayloadPacker["Pack Base64 Image + Target Art Rules + Current Milestone"]
+  end
+
+  A1 --> A2 --> A3 --> A4 --> A5
+  B1 --> B2 --> B3 --> B4 --> B5
+
+  A5 --> UnifiedAnalysis
+  B5 --> UnifiedAnalysis
+  UnifiedAnalysis --> Debounce --> PayloadPacker
+        </div>
+
+        <div class="p-4 bg-stone-50 rounded-xl text-xs sm:text-sm text-stone-700 leading-relaxed border border-stone-200">
+          <strong>How it works in simple words:</strong> Both input modes (drawing digitally on the screen or drawing on real physical paper) are normalized into standard JPEG image frames. The rest of the AI analysis pipeline treats both identically, allowing the AI to guide either medium with equal accuracy.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TECHNOLOGY STACK & WORKING EXPLAINED -->
+    <section id="tech-stack" class="space-y-8">
+      <div class="border-b border-stone-200 pb-4">
+        <h3 class="text-2xl font-bold font-display text-stone-900 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center text-sm font-sans font-bold">2</span>
+          Technologies Used &amp; How Each Works (Simple Words)
+        </h3>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">
+          Every library, browser API, and protocol broken down in plain, non-jargon language for easy presentation and viva defense.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Tech 1: HTML5 Canvas 2D -->
+        <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 font-bold flex items-center justify-center text-lg">🎨</span>
+            <div>
+              <h4 class="font-bold text-stone-900 text-base">HTML5 Canvas 2D API</h4>
+              <span class="text-xs text-stone-500 font-mono">canvas.js • Native Browser Feature</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            <strong>What it is:</strong> A built-in browser screen where pixels can be painted using code without any plugins or heavy graphics software.
+          </p>
+          <div class="bg-stone-50 p-3 rounded-xl text-xs text-stone-700 space-y-1.5 border border-stone-200">
+            <span class="font-bold text-stone-900 block">How it works in Kala Guru:</span>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>Retina DPI Sharpness:</strong> Multiplies canvas buffer dimensions by <code>window.devicePixelRatio</code> so lines remain crisp on 4K and mobile screens.</li>
+              <li><strong>Exact Crosshair Alignment:</strong> Computes <code>scaleX</code> and <code>scaleY</code> from <code>getBoundingClientRect()</code>, eliminating pointer offsets.</li>
+              <li><strong>Smooth Curves:</strong> Uses quadratic Bézier interpolation between mouse events so curves look hand-painted rather than polygonal.</li>
+              <li><strong>Folk Tools:</strong> Implements Gond/Bhil stippling dots, Banjar tribal hatching, brush sizes, and color palettes.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tech 2: WebRTC / MediaDevices -->
+        <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-lg">📷</span>
+            <div>
+              <h4 class="font-bold text-stone-900 text-base">WebRTC &amp; MediaDevices API</h4>
+              <span class="text-xs text-stone-500 font-mono">app.js • navigator.mediaDevices</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            <strong>What it is:</strong> The browser standard for connecting web applications to hardware cameras, microphones, and video feeds.
+          </p>
+          <div class="bg-stone-50 p-3 rounded-xl text-xs text-stone-700 space-y-1.5 border border-stone-200">
+            <span class="font-bold text-stone-900 block">How it works in Kala Guru:</span>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>External Camera Priority:</strong> Queries <code>enumerateDevices()</code> after stream access to detect plugged-in USB webcams.</li>
+              <li><strong>Paper Framing Overlay:</strong> Shows golden corner brackets and a moving laser beam so users align physical paper under the camera.</li>
+              <li><strong>Hands-Free Live Scanning:</strong> Periodically grabs video frames every 3.5 seconds to critique physical drawings without having to touch the keyboard.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tech 3: Google Gemini Vision API -->
+        <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-lg">🧠</span>
+            <div>
+              <h4 class="font-bold text-stone-900 text-base">Google Gemini 1.5 Flash Vision</h4>
+              <span class="text-xs text-stone-500 font-mono">ai.js • Multimodal Generative AI</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            <strong>What it is:</strong> A multimodal artificial intelligence model that reads both text prompts and visual images simultaneously.
+          </p>
+          <div class="bg-stone-50 p-3 rounded-xl text-xs text-stone-700 space-y-1.5 border border-stone-200">
+            <span class="font-bold text-stone-900 block">How it works in Kala Guru:</span>
+            <ul class="list-disc list-inside space-y-1">
+              <li>The user's drawing is converted to Base64 JPEG data and transmitted to Gemini.</li>
+              <li>The prompt instructs the AI to behave as a master Vidarbha art guru and strictly output clean JSON.</li>
+              <li>Returns an <strong>accuracy score</strong> (0-100%), <strong>what is right</strong>, <strong>what is wrong</strong> in the format <em>"This is wrong -> do it like this"</em>, and the <strong>next step</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tech 4: Built-in Offline Heuristic Engine -->
+        <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-lg">⚙️</span>
+            <div>
+              <h4 class="font-bold text-stone-900 text-base">Native Heuristic Rule Engine</h4>
+              <span class="text-xs text-stone-500 font-mono">ai.js • Zero-API Offline Fallback</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            <strong>What it is:</strong> A deterministic, rule-based algorithmic evaluator written entirely in JavaScript that requires zero internet or API keys.
+          </p>
+          <div class="bg-stone-50 p-3 rounded-xl text-xs text-stone-700 space-y-1.5 border border-stone-200">
+            <span class="font-bold text-stone-900 block">How it works in Kala Guru:</span>
+            <ul class="list-disc list-inside space-y-1">
+              <li>Inspects canvas stroke density, bounding box distribution, color diversity, and aspect ratio.</li>
+              <li>Maps metrics against authentic rules stored in <code>arts.js</code> for that specific folk style (e.g., Chitari lines vs. Gond dots).</li>
+              <li>Ensures the application never displays errors or stops working even if the user is completely offline.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tech 5: Web Speech Synthesis API -->
+        <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-lg">🗣️</span>
+            <div>
+              <h4 class="font-bold text-stone-900 text-base">Web Speech Synthesis API</h4>
+              <span class="text-xs text-stone-500 font-mono">ai.js • window.speechSynthesis</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            <strong>What it is:</strong> A native browser capability that converts written text into natural human speech using built-in operating system voices.
+          </p>
+          <div class="bg-stone-50 p-3 rounded-xl text-xs text-stone-700 space-y-1.5 border border-stone-200">
+            <span class="font-bold text-stone-900 block">How it works in Kala Guru:</span>
+            <ul class="list-disc list-inside space-y-1">
+              <li>Powers the friendly <em>Kala Guru Companion</em> character ("Guru Mitra").</li>
+              <li>Supports multi-lingual voice output: <strong>English (en-US/en-IN)</strong>, <strong>Hindi (hi-IN)</strong>, and <strong>Marathi (mr-IN)</strong>.</li>
+              <li>Enables younger learners and children to listen to drawing instructions and folklore stories rather than reading long texts.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tech 6: Localhost Server Runtime -->
+        <div class="bg-white rounded-2xl border-2 border-stone-200 p-6 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-800 font-bold flex items-center justify-center text-lg">💻</span>
+            <div>
+              <h4 class="font-bold text-stone-900 text-base">Native Windows Localhost Server</h4>
+              <span class="text-xs text-stone-500 font-mono">server.ps1 • start-localhost.bat</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            <strong>What it is:</strong> A local web server engine that runs natively using Windows's built-in PowerShell and .NET Sockets, requiring zero software installation.
+          </p>
+          <div class="bg-stone-50 p-3 rounded-xl text-xs text-stone-700 space-y-1.5 border border-stone-200">
+            <span class="font-bold text-stone-900 block">How it works in Kala Guru:</span>
+            <ul class="list-disc list-inside space-y-1">
+              <li>Double-clicking <code>start-localhost.bat</code> launches <code>server.ps1</code> on <code>http://localhost:8000/</code>.</li>
+              <li>Correctly serves all web MIME types (HTML, JS, CSS, SVG, JPEG, PNG) with full CORS headers.</li>
+              <li>Unlocks browser hardware features (like WebRTC webcam streaming and microphone) that are restricted in standard <code>file://</code> URLs.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: PROJECT FILE STRUCTURE & ARCHITECTURE -->
+    <section id="structure" class="space-y-8">
+      <div class="border-b border-stone-200 pb-4">
+        <h3 class="text-2xl font-bold font-display text-stone-900 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center text-sm font-sans font-bold">3</span>
+          Project Structure &amp; File Catalog
+        </h3>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">
+          How files are organized on disk and the single-responsibility principle behind each file.
+        </p>
+      </div>
+
+      <!-- File Tree Visual -->
+      <div class="bg-stone-900 text-stone-200 rounded-2xl p-6 font-mono text-xs sm:text-sm shadow-inner overflow-x-auto">
+        <pre class="leading-relaxed">
+📁 kala-guru/
+├── 📄 index.html             <span class="text-amber-400"># Single-Page Application master view (Home, City, Learn, Studio, Passport)</span>
+├── 📄 arts.js                <span class="text-emerald-400"># Central repository: 7 Vidarbha cities, progression stages, folklore &amp; stamps</span>
+├── 📄 canvas.js              <span class="text-cyan-400"># HTML5 Canvas 2D engine: Bézier splines, tool manager &amp; hardware cursor</span>
+├── 📄 ai.js                  <span class="text-purple-400"># Multimodal Vision AI: Gemini API client, offline heuristic engine, TTS voice</span>
+├── 📄 app.js                 <span class="text-yellow-400"># Application controller: routing, webcam scanner, progression player, passport</span>
+├── 📄 styles.css             <span class="text-pink-400"># Cultural folk aesthetics, custom scrollbars, viewfinder laser, stamp animations</span>
+├── 📄 config.js              <span class="text-red-400"># Optional user configuration for Google Gemini API key</span>
+├── 📄 start-localhost.bat    <span class="text-blue-400"># 1-Click launcher: auto-detects Node/Python/PowerShell &amp; starts server</span>
+├── 📄 start.bat              <span class="text-blue-400"># Alternative batch launcher for Windows Explorer</span>
+├── 📄 start-localhost.ps1    <span class="text-blue-400"># PowerShell direct launcher script</span>
+├── 📄 server.ps1             <span class="text-blue-400"># Zero-install native Windows HTTP server written in PowerShell .NET Sockets</span>
+├── 📄 server.js              <span class="text-blue-400"># Optional Node.js HTTP server for environments with Node installed</span>
+├── 📄 package.json           <span class="text-stone-400"># Node metadata and npm start convenience scripts</span>
+├── 📄 README.md              <span class="text-stone-400"># Complete user manual, quickstart guide, and art documentation</span>
+├── 📄 architecture.html      <span class="text-emerald-300 font-bold"># THIS FILE: Technical architecture, diagrams, and engineering reference</span>
+└── 📁 images/                <span class="text-amber-300"># High-resolution vector SVGs and authentic reference art for all 7 cities</span>
+    ├── nagpur.svg            <span class="text-stone-400"># Nagpur Chitari Art reference</span>
+    ├── amravati.svg          <span class="text-stone-400"># Amravati Korku Art reference</span>
+    ├── akola.svg             <span class="text-stone-400"># Akola Terracotta Art reference</span>
+    ├── chandrapur.svg        <span class="text-stone-400"># Chandrapur Gond Art reference</span>
+    ├── yavatmal.svg          <span class="text-stone-400"># Yavatmal Banjara Art reference</span>
+    ├── washim.svg            <span class="text-stone-400"># Washim Vatsagulma Art reference</span>
+    └── buldhana.svg          <span class="text-stone-400"># Buldhana Bhil Art reference</span>
+        </pre>
+      </div>
+
+      <!-- File Roles Table -->
+      <div class="bg-white rounded-2xl border-2 border-stone-200 overflow-hidden shadow-sm">
+        <div class="p-4 bg-stone-50 border-b border-stone-200">
+          <h4 class="font-bold text-stone-900 text-sm">Detailed Role of Every Component</h4>
+        </div>
+        <div class="divide-y divide-stone-200 text-xs sm:text-sm">
+          <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <span class="font-mono font-bold text-stone-900 md:col-span-3">index.html</span>
+            <span class="text-stone-600 md:col-span-9">The single HTML file providing all page containers. Employs a hash-based single-page routing pattern (<code>#home</code>, <code>#city/:id</code>, <code>#learn/:id</code>, <code>#practice/:id</code>) so no page reloads ever occur.</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-stone-50/50">
+            <span class="font-mono font-bold text-emerald-800 md:col-span-3">arts.js</span>
+            <span class="text-stone-600 md:col-span-9">The single source of truth for all cultural data. Houses the 7 mandatory Vidarbha cities, detailed 5-stage SVG drawing steps, color palettes, community history, folklore stories, and Kala Passport stamp metadata.</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <span class="font-mono font-bold text-cyan-800 md:col-span-3">canvas.js</span>
+            <span class="text-stone-600 md:col-span-9">Manages drawing state, high-DPI scaling, cursor preview rings, Bézier stroke smoothing, undo/redo state stacks (up to 20 steps), clear canvas, and download certificate rendering.</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-stone-50/50">
+            <span class="font-mono font-bold text-purple-800 md:col-span-3">ai.js</span>
+            <span class="text-stone-600 md:col-span-9">Communicates with the Google Gemini Vision API, handles automatic 3.5s idle debouncing, parses JSON critique schemas, manages the offline heuristic fallback engine, and drives the Web Speech multilingual companion voice.</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <span class="font-mono font-bold text-yellow-800 md:col-span-3">app.js</span>
+            <span class="text-stone-600 md:col-span-9">Glues the system together. Handles DOM navigation, dropdowns, city card rendering, webcam enumeration, framing bracket animations, progression player timelapses, and Kala Passport badge awarding in <code>localStorage</code>.</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-stone-50/50">
+            <span class="font-mono font-bold text-blue-800 md:col-span-3">server.ps1 &amp; start.bat</span>
+            <span class="text-stone-600 md:col-span-9">Powers native local hosting. Starts a zero-install HTTP server on port 8000 using standard Windows PowerShell, handles CORS, and automatically pops open the default browser.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: THE 7 MANDATORY VIDARBHA ART FORMS -->
+    <section class="space-y-8">
+      <div class="border-b border-stone-200 pb-4">
+        <h3 class="text-2xl font-bold font-display text-stone-900 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center text-sm font-sans font-bold">4</span>
+          Cultural Heritage Data Matrix (The 7 Cities of Vidarbha)
+        </h3>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">
+          Detailed cultural attribution and artistic characteristics preserved in the system.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- City 1 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 1 • Nagpur</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Chitari Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Historic royal guild painters of the Bhonsle dynasty. Characterized by vibrant vegetable dyes, bold kohl-black contours, and ceremonial depictions of deities and Maratha courtiers.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Primary Red</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Turmeric Yellow</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Kohl Black</span>
+          </div>
+        </div>
+
+        <!-- City 2 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 2 • Amravati</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Korku Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Indigenous to the Melghat tiger reserve forests. Deeply spiritual stick-figure representations of the sun, moon, ancestral guardians, and ritual wildlife painted on mud-washed walls.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Geru Red Ochre</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Chuna White</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Sun Motifs</span>
+          </div>
+        </div>
+
+        <!-- City 3 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 3 • Akola</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Terracotta Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Earth craft born from the black cotton soil of the Purna river valley. Clay relief plaques depicting mother goddesses, bulls, and incised comb patterns baked in rustic straw kilns.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Burnt Clay</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Natural Slip</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Relief Carving</span>
+          </div>
+        </div>
+
+        <!-- City 4 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 4 • Chandrapur</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Gond Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            World-renowned tribal art from the Tadoba forest belt. Based on the philosophy that seeing a good image brings good fortune. Signature patterns of dense dots, dashes, and the Tree of Life.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Stippled Dots</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Fluid Fauna</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Forest Flora</span>
+          </div>
+        </div>
+
+        <!-- City 5 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 5 • Yavatmal</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Banjara Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            The vibrant textile and visual heritage of the nomadic Lambani community. Combines geometric cross-stitch motifs, triangular borders, cowrie shell tassels, and circular mirror reflections.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Nomadic Indigo</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Mirror Work</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Geometric Stitches</span>
+          </div>
+        </div>
+
+        <!-- City 6 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 6 • Washim</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Vatsagulma Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Classical ancient court paintings inspired by the Vakataka dynasty (the creators of Ajanta Caves). Known for sinuous charcoal outlines, soft mineral shading, and lotus jewelry iconography.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Ajanta Ochre</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Mineral Green</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Classical Drapes</span>
+          </div>
+        </div>
+
+        <!-- City 7 -->
+        <div class="bg-white p-5 rounded-2xl border-2 border-stone-200 space-y-2 shadow-sm sm:col-span-2 lg:col-span-1">
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wide">City 7 • Buldhana</span>
+          <h4 class="font-bold text-stone-900 text-lg font-serif">Bhil Art</h4>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Ritual storytelling art centered around Pithora spirit horses, Lonar crater geology, and cosmic fertility. Rendered with repetitive multicolor bead-like dots that give drawings pulsating life.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1 text-[10px] font-semibold text-amber-900">
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Bead Dots</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Pithora Horses</span>
+            <span class="bg-amber-100 px-2 py-0.5 rounded">Cosmic Sun</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: FREQUENTLY ASKED QUESTIONS & VIVA DEFENSE GUIDE -->
+    <section class="bg-amber-50/60 rounded-3xl border-2 border-amber-200 p-8 sm:p-10 space-y-6">
+      <div class="border-b border-amber-300 pb-3">
+        <h3 class="text-xl font-bold font-display text-stone-900 flex items-center gap-2">
+          <span>🎓</span> Project Presentation &amp; Viva Q&amp;A Defense
+        </h3>
+        <p class="text-xs text-stone-600">Quick answers to typical technical questions asked by evaluators and teachers.</p>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm">
+        <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-1">
+          <span class="font-bold text-terracotta">Q1: Why did you build the project without React or Vite?</span>
+          <p class="text-stone-700 leading-relaxed">
+            <strong>Answer:</strong> Building with zero-build plain HTML5, CSS3, and ES6 JavaScript ensures 100% portability. The user or evaluator can run the entire system on any computer simply by opening the file or launching the lightweight native localhost server, without installing hundreds of megabytes of npm dependencies or Node runtime packages.
+          </p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-1">
+          <span class="font-bold text-terracotta">Q2: How does the AI evaluate the drawing if no internet or API key is available?</span>
+          <p class="text-stone-700 leading-relaxed">
+            <strong>Answer:</strong> Kala Guru contains a dual-layer vision engine in <code>ai.js</code>. When an API key is provided and the device is online, it calls Google Gemini 1.5 Flash. When offline or without an API key, it automatically falls back to an internal heuristic rule engine that evaluates stroke density, bounds, and palette match, ensuring 100% uptime and seamless live evaluation.
+          </p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-1">
+          <span class="font-bold text-terracotta">Q3: How does external USB webcam detection work?</span>
+          <p class="text-stone-700 leading-relaxed">
+            <strong>Answer:</strong> The application uses the browser's <code>navigator.mediaDevices.enumerateDevices()</code> API. It filters for video input devices and automatically prioritizes devices whose labels contain keywords like <em>"usb"</em>, <em>"external"</em>, or <em>"webcam"</em>, switching directly to the user's desk camera setup.
+          </p>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-1">
+          <span class="font-bold text-terracotta">Q4: Why was a native PowerShell localhost server created?</span>
+          <p class="text-stone-700 leading-relaxed">
+            <strong>Answer:</strong> Every Windows PC comes with Windows PowerShell and .NET Sockets pre-installed. By writing <code>server.ps1</code> and wrapping it in <code>start-localhost.bat</code>, any user can run Kala Guru on <code>http://localhost:8000/</code> with a single click, completely bypassing the need to install Node.js, Python, or npm.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-stone-900 text-stone-400 border-t border-stone-800 py-8 px-4 text-center text-xs space-y-2">
+    <p class="text-amber-300 font-display text-sm font-bold">Kala Guru (कला गुरु) • Vidarbha Heritage &amp; AI Academy</p>
+    <p>Document Generated for Project Review, Technical Evaluation &amp; Architectural Reference.</p>
+    <div class="pt-2 flex justify-center gap-4 text-stone-500">
+      <a href="index.html" class="hover:text-amber-300 transition-colors">Return to Kala Guru Application</a>
+      <span>•</span>
+      <a href="README.md" class="hover:text-amber-300 transition-colors">View README</a>
+      <span>•</span>
+      <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="hover:text-amber-300 transition-colors">Back to Top ↑</button>
+    </div>
+  </footer>
+
+</body>
+</html>
